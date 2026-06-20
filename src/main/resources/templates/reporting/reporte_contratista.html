@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Reporte Contratista</title>
+    <style type="text/css">
+        /* Colores literales: OpenHTMLToPDF no aplica bien CSS variables (var(...)), y el texto .hdr quedaba blanco sobre fondo transparente. */
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; margin: 16px; color: #111; }
+        .report-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #ccc; }
+        .logo-ministerio { height: 64px; width: auto; object-fit: contain; flex-shrink: 0; }
+        .report-header-title { font-weight: bold; font-size: 13px; color: #8B1538; }
+        .report-header-subtitle { font-size: 10px; color: #333; margin-top: 2px; }
+        .hdr { background: #002060; color: #ffffff; font-weight: bold; padding: 6px 8px; margin-top: 10px; text-align: center; }
+        .page-break { page-break-after: always; }
+        table.grid { width: 100%; border-collapse: collapse; margin-top: 0; }
+        table.grid td, table.grid th { border: 1px solid #333; padding: 5px 6px; vertical-align: top; }
+        .label { background: #e8eef7; font-weight: bold; width: 22%; }
+        .full { width: 100%; }
+        .small { font-size: 9px; }
+        .textarea-mock { min-height: 36px; }
+        .chk { text-align: center; width: 40px; }
+        .firma-contratista { margin-top: 32px; text-align: center; width: 100%; }
+        .firma-linea { border-top: 1px solid #000; width: 42%; margin: 0 auto 12px auto; height: 0; }
+        .firma-titulo { font-weight: bold; font-size: 11px; margin: 0 0 10px 0; letter-spacing: 0.02em; }
+        .firma-cert { margin: 0 auto; font-size: 9px; color: #5c5c5c; line-height: 1.35; max-width: 380px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/header_institucional :: headerInstitucional}"></div>
+
+<div class="hdr">GENERALIDADES DEL CONTRATO</div>
+<table class="grid">
+    <tr><td class="label">Fecha del reporte</td><td th:text="${model.generalidadesDelContrato.fechaReporte}">—</td>
+        <td class="label">Código del reporte</td><td th:text="${model.generalidadesDelContrato.codigoReporte}">—</td></tr>
+    <tr><td class="label">N° del contrato</td><td th:text="${model.generalidadesDelContrato.numeroContrato}">—</td>
+        <td class="label">N° de ratificación</td><td th:text="${model.generalidadesDelContrato.numeroRatificacion}">—</td></tr>
+    <tr><td class="label">Tipo de contratista</td><td th:text="${model.generalidadesDelContrato.tipoContratista}">—</td>
+        <td class="label">Tipo de contrato</td><td th:text="${model.generalidadesDelContrato.tipoContrato}">—</td></tr>
+    <tr><td class="label">Nombre del contratista</td><td th:text="${model.generalidadesDelContrato.nombreContratista}">—</td>
+        <td class="label">N° de identificación</td><td th:text="${model.generalidadesDelContrato.nitContratista}">—</td></tr>
+    <tr><td class="label">Nombre del representante legal</td><td th:text="${model.generalidadesDelContrato.nombreRepresentanteLegal}">—</td>
+        <td class="label">N° de identificación</td><td th:text="${model.generalidadesDelContrato.nitRepresentanteLegal}">—</td></tr>
+    <tr><td class="label" colspan="4">Objeto del contrato</td></tr>
+    <tr><td colspan="4" class="textarea-mock" th:text="${model.generalidadesDelContrato.objetoContrato}">—</td></tr>
+    <tr><td class="label" colspan="4">Dependencia (área de la entidad)</td></tr>
+    <tr><td colspan="4" th:text="${model.generalidadesDelContrato.dependencia}">—</td></tr>
+    <tr><td class="label" colspan="4">Contratante</td></tr>
+    <tr><td colspan="4" th:text="${model.generalidadesDelContrato.contratante}">—</td></tr>
+    <tr><td class="label">Lugar de ejecución</td><td th:text="${model.generalidadesDelContrato.lugarEjecucion}">—</td>
+        <td class="label">Correo electrónico del contratista</td><td th:text="${model.generalidadesDelContrato.correoContratista}">—</td></tr>
+    <tr><td class="label">Valor de honorarios (sin IVA)</td><td th:text="${model.generalidadesDelContrato.valorHonorariosSinIva}">—</td>
+        <td class="label">Valor del IVA</td><td th:text="${model.generalidadesDelContrato.valorIva}">—</td></tr>
+    <tr><td class="label">El contrato es derivado de una orden de compra</td><td th:text="${model.generalidadesDelContrato.derivadoOrdenCompra}">—</td>
+        <td class="label">El contrato es derivado de una orden de proveeduría</td><td th:text="${model.generalidadesDelContrato.derivadoOrdenProveeduria}">—</td></tr>
+</table>
+
+<div class="hdr">DATOS DEL CONTRATO</div>
+<table class="grid">
+    <tr><td class="label">Fecha de suscripción</td><td th:text="${model.datosDelContrato.fechaSuscripcion}">—</td>
+        <td class="label">Fecha de inicio</td><td th:text="${model.datosDelContrato.fechaInicio}">—</td></tr>
+    <tr><td class="label">Fecha de terminación</td><td th:text="${model.datosDelContrato.fechaTerminacion}">—</td>
+        <td class="label">Valor del contrato</td><td th:text="${model.datosDelContrato.valorContrato}">—</td></tr>
+    <tr><td class="label">Valor anticipo (si aplica)</td><td colspan="3" th:text="${model.datosDelContrato.valorAnticipo}">—</td></tr>
+    <tr><td class="label" colspan="4">FORMA DE PAGO</td></tr>
+    <tr><td colspan="4" class="textarea-mock" th:text="${model.datosDelContrato.formaPago}">—</td></tr>
+</table>
+
+<div class="hdr">DATOS PRESUPUESTALES</div>
+<table class="grid" th:each="p : ${model.datosPresupuestales.filas}">
+    <tr><td class="label">Amparo</td><td th:text="${p.amparoPresupuestal}">—</td>
+        <td class="label">Fuente del CDP</td><td th:text="${p.fuenteCdp}">—</td></tr>
+    <tr><td class="label">Número del CDP</td><td th:text="${p.numeroCdp}">—</td>
+        <td class="label">Valor del CDP</td><td th:text="${p.valorCdp}">—</td></tr>
+    <tr><td class="label">Fecha del CDP</td><td colspan="3" th:text="${p.fechaCdp}">—</td></tr>
+    <tr><td class="label">N° Registro de Compromiso Presupuestal</td><td colspan="3" th:text="${p.numeroRegistroCompromiso}">—</td></tr>
+    <tr><td class="label">Valor del Registro de Compromiso Presupuestal</td><td th:text="${p.valorRegistroCompromiso}">—</td>
+        <td class="label">Fecha Registro</td><td th:text="${p.fechaRegistroCompromiso}">—</td></tr>
+</table>
+
+<div class="hdr">MODIFICACIONES (Si aplican)</div>
+<table class="grid" th:each="m : ${model.modificaciones.filas}">
+    <tr><td class="label">Tipo de modificación</td><td th:text="${m.tipoModificacion}">—</td>
+        <td class="label">Fecha de suscripción</td><td th:text="${m.fechaSuscripcionModificacion}">—</td></tr>
+    <tr><td class="label">Extremos de la modificación</td><td colspan="3" th:text="${m.extremosModificacion}">—</td></tr>
+    <tr><td class="label">Valor modificación</td><td th:text="${m.valorModificacion}">—</td>
+        <td class="label">Fecha Reinicio</td><td th:text="${m.fechaReinicio}">—</td></tr>
+</table>
+
+<div class="hdr">CESIÓN</div>
+<table class="grid" th:each="c : ${model.cesion.filas}">
+    <tr><td class="label">Tipo de cesión</td><td th:text="${c.tipoCesion}">—</td>
+        <td class="label">Nombre del CEDENTE</td><td th:text="${c.nombreCedente}">—</td></tr>
+    <tr><td class="label">N° identificación (cedente)</td><td th:text="${c.idCedente}">—</td>
+        <td class="label">Nombre del CESIONARIO</td><td th:text="${c.nombreCesionario}">—</td></tr>
+    <tr><td class="label">N° identificación (cesionario)</td><td colspan="3" th:text="${c.idCesionario}">—</td></tr>
+</table>
+
+<div class="hdr">TERMINACIÓN ANTICIPADA</div>
+<table class="grid"><tr><td colspan="4" th:text="${model.terminacionAnticipada.nota}">—</td></tr></table>
+
+<div class="hdr">GARANTÍAS — Para amparar el negocio jurídico se constituyeron las siguientes garantías</div>
+<table class="grid">
+    <tr>
+        <th>Instrumento amparado</th><th>Tipo de amparo</th><th>N° Amparo</th><th>Asegurador</th>
+        <th>Fecha expedición</th><th>Vigencia Desde</th><th>Vigencia Hasta</th><th>Valor</th><th>Fecha aprobación</th>
+    </tr>
+    <tr th:each="g : ${model.garantias.filas}">
+        <td th:text="${g.instrumentoAmparado}">—</td>
+        <td th:text="${g.tipoAmparo}">—</td>
+        <td th:text="${g.numeroAmparo}">—</td>
+        <td th:text="${g.asegurador}">—</td>
+        <td th:text="${g.fechaExpedicion}">—</td>
+        <td th:text="${g.vigenciaDesde}">—</td>
+        <td th:text="${g.vigenciaHasta}">—</td>
+        <td th:text="${g.valorAmparo}">—</td>
+        <td th:text="${g.fechaAprobacion}">—</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<div class="hdr">DATOS DEL CONTRATO (cierre)</div>
+<table class="grid">
+    <tr><td class="label">Fecha de terminación (final) del contrato</td><td th:text="${model.datosContratoCierre.fechaTerminacionFinal}">—</td>
+        <td class="label">Valor final del contrato</td><td th:text="${model.datosContratoCierre.valorFinalContrato}">—</td></tr>
+</table>
+
+<div class="hdr">INTERVENTORÍA O CONTROL Y SEGUIMIENTO</div>
+<table class="grid">
+    <tr><td class="label">Número de contrato</td><td th:text="${model.interventoriaControlSeguimiento.numeroContrato}">—</td>
+        <td class="label">Fecha de suscripción</td><td th:text="${model.interventoriaControlSeguimiento.fechaSuscripcion}">—</td></tr>
+    <tr><td class="label">Nombre del contratista</td><td th:text="${model.interventoriaControlSeguimiento.nombreContratista}">—</td>
+        <td class="label">Número de identificación</td><td th:text="${model.interventoriaControlSeguimiento.numeroIdentificacion}">—</td></tr>
+</table>
+
+<div class="hdr">SUPERVISIÓN</div>
+<table class="grid">
+    <tr><th>Supervisor / Ordenador del gasto</th><th>Cargo</th><th>Nombres y apellidos</th><th>Desde</th><th>Hasta</th></tr>
+    <tr th:each="s : ${model.supervision.filas}">
+        <td th:text="${s.supervisorOrdenador}">—</td>
+        <td th:text="${s.cargo}">—</td>
+        <td th:text="${s.nombresApellidos}">—</td>
+        <td th:text="${s.desde}">—</td>
+        <td th:text="${s.hasta}">—</td>
+    </tr>
+</table>
+
+<div class="hdr">APOYO A LA SUPERVISIÓN</div>
+<table class="grid">
+    <tr><th>Apoyo a la supervisión</th><th>Nombres y apellidos</th><th>Desde</th><th>Hasta</th></tr>
+    <tr th:each="a : ${model.apoyoSupervision.filas}">
+        <td th:text="${a.apoyoSupervision}">—</td>
+        <td th:text="${a.nombresApellidos}">—</td>
+        <td th:text="${a.desde}">—</td>
+        <td th:text="${a.hasta}">—</td>
+    </tr>
+</table>
+
+<div class="hdr">SEGUIMIENTO DEL CONTRATO</div>
+<table class="grid">
+    <tr><td class="label">Tipo de pago</td><td th:text="${model.seguimientoContrato.tipoPago}">—</td>
+        <td class="label">Período informado (desde)</td><td th:text="${model.seguimientoContrato.periodoInformadoDesde}">—</td></tr>
+    <tr><td class="label">Período informado (hasta)</td><td th:text="${model.seguimientoContrato.periodoInformadoHasta}">—</td>
+        <td class="label">Nº de informe</td><td th:text="${model.seguimientoContrato.numeroInforme}">—</td></tr>
+    <tr><td class="label">Número de factura</td><td th:text="${model.seguimientoContrato.numeroFactura}">—</td>
+        <td class="label">Fecha de factura</td><td th:text="${model.seguimientoContrato.fechaFactura}">—</td></tr>
+    <tr><td class="label">Valor del IVA</td><td th:text="${model.seguimientoContrato.valorIvaFactura}">—</td>
+        <td class="label">Valor a pagar</td><td th:text="${model.seguimientoContrato.valorAPagar}">—</td></tr>
+    <tr><td class="label" colspan="4">Valor a pagar en letras</td></tr>
+    <tr><td colspan="4" th:text="${model.seguimientoContrato.valorAPagarLetras}">—</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<div class="hdr">OBLIGACIONES EJECUTADAS PARA EL PERIODO INFORMADO</div>
+<table class="grid">
+    <tr><th>N°</th><th>OBLIGACIONES ESPECIFICAS</th><th>ACTIVIDADES REALIZADAS</th><th>PRODUCTO GENERADO</th></tr>
+    <tr th:each="o : ${model.obligacionesEjecutadas.filas}">
+        <td th:text="${o.numero}">—</td>
+        <td th:text="${o.obligacionesEspecificas}">—</td>
+        <td th:text="${o.actividadesRealizadas}">—</td>
+        <td th:text="${o.productoGenerado}">—</td>
+    </tr>
+</table>
+
+<div class="hdr">DETALLE DE ENTREGA AHE</div>
+<table class="grid">
+    <tr><th>MUNICIPIO</th><th>KIT ALIMENTARIO</th><th>KIT ASEO</th><th>KIT COCINA</th><th>HAMACAS</th><th>SABANAS</th><th>TOLDILLOS</th></tr>
+    <tr th:each="e : ${model.detalleEntregaAhe.filas}">
+        <td th:text="${e.municipio}">—</td>
+        <td th:text="${e.kitAlimentario}">—</td>
+        <td th:text="${e.kitAseo}">—</td>
+        <td th:text="${e.kitCocina}">—</td>
+        <td th:text="${e.hamacas}">—</td>
+        <td th:text="${e.sabanas}">—</td>
+        <td th:text="${e.toldillos}">—</td>
+    </tr>
+</table>
+<div class="hdr">ANÁLISIS DE LA EJECUCIÓN</div>
+<table class="grid"><tr><td class="textarea-mock" colspan="7" th:text="${model.analisisEjecucion.texto}">—</td></tr></table>
+
+<div class="hdr">OBLIGACIONES CON EL SISTEMA DE SEGURIDAD SOCIAL Y PARAFISCALES — PERSONA NATURAL</div>
+<table class="grid">
+    <tr><td class="label">Nivel de riesgo ARL</td><td th:text="${model.obligacionesSeguridadSocial.nivelRiesgoArl}">—</td>
+        <td class="label">Cotiza a pensión</td><td th:text="${model.obligacionesSeguridadSocial.cotizaPension}">—</td></tr>
+    <tr><td class="label">Valor de honorarios (sin IVA)</td><td th:text="${model.obligacionesSeguridadSocial.valorHonorariosSinIva}">—</td>
+        <td class="label">Valor a cotizar por el período</td><td th:text="${model.obligacionesSeguridadSocial.valorCotizarPeriodo}">—</td></tr>
+    <tr><td class="label">Diferencia período</td><td th:text="${model.obligacionesSeguridadSocial.diferenciaPeriodo}">—</td>
+        <td class="label">Valor total a cotizar para el contrato</td><td th:text="${model.obligacionesSeguridadSocial.valorTotalCotizarContrato}">—</td></tr>
+    <tr><td class="label">Valor total cotizado</td><td th:text="${model.obligacionesSeguridadSocial.valorTotalCotizado}">—</td>
+        <td class="label">Diferencia</td><td th:text="${model.obligacionesSeguridadSocial.diferencia}">—</td></tr>
+</table>
+<div class="hdr">Consolidado de aportes (planillas de aportes en orden cronológico)</div>
+<table class="grid"><tr><td colspan="4" th:text="${model.consolidadoAportes.texto}">—</td></tr></table>
+
+<div class="page-break"></div>
+
+<div class="hdr">ESTABLECIMIENTO DE COMERCIO, PERSONA JURÍDICA, CONSORCIO O UNIÓN TEMPORAL</div>
+<p class="small">Consolidado certificaciones aportes (certificaciones de aportes en orden cronológico)</p>
+<table class="grid">
+    <tr><th>Periodo certificado</th><th>Fecha certificación</th><th>Datos de quien expide</th><th>N° identificación</th><th>N° Tarjeta profesional</th></tr>
+    <tr th:each="c : ${model.certificacionesPersonaJuridica.filas}">
+        <td th:text="${c.periodoCertificado}">—</td>
+        <td th:text="${c.fechaCertificacion}">—</td>
+        <td th:text="${c.datosQuienExpide}">—</td>
+        <td th:text="${c.numeroIdentificacion}">—</td>
+        <td th:text="${c.tarjetaProfesional}">—</td>
+    </tr>
+</table>
+
+<div class="hdr">EJECUCIÓN FINANCIERA DEL CONTRATO</div>
+<table class="grid" th:each="ef : ${model.ejecucionFinanciera.filas}">
+    <tr><td class="label">FECHA corte del periodo (DD/MM/AAAA)</td><td th:text="${ef.fechaCorte}">—</td>
+        <td class="label">Número de factura (Si aplica)</td><td th:text="${ef.numeroFactura}">—</td></tr>
+    <tr><td class="label">Valor cobrado</td><td th:text="${ef.valorCobrado}">—</td>
+        <td class="label">Valor ejecutado</td><td th:text="${ef.valorEjecutado}">—</td></tr>
+    <tr><td class="label">Saldo del contrato</td><td colspan="3" th:text="${ef.saldoContrato}">—</td></tr>
+    <tr><td class="label">% ejecución financiera — ejecutado</td><td th:text="${ef.porcentajeEjecutado}">—</td>
+        <td class="label">% pendiente ejecutar</td><td th:text="${ef.porcentajePendiente}">—</td></tr>
+    <tr><td class="label">Ejecución del plazo — N° días ejecutados</td><td th:text="${ef.diasEjecutados}">—</td>
+        <td class="label">% plazo</td><td th:text="${ef.porcentajePlazo}">—</td></tr>
+    <tr><td class="label">% Ejecución física</td><td colspan="3" th:text="${ef.porcentajeEjecucionFisica}">—</td></tr>
+</table>
+
+<div class="hdr">APOYOS A LA SUPERVISIÓN</div>
+<table class="grid">
+    <tr><th>N° contrato o convenio</th><th>Nombre contratista / Partes</th><th>Valor</th><th>Estado</th><th>% Físico</th><th>% Financiero</th><th>Observaciones</th></tr>
+    <tr th:each="p : ${model.apoyosSupervisionFinanciero.filas}">
+        <td th:text="${p.numeroContratoConvenio}">—</td>
+        <td th:text="${p.nombreContratistaPartes}">—</td>
+        <td th:text="${p.valor}">—</td>
+        <td th:text="${p.estado}">—</td>
+        <td th:text="${p.porcentajeFisico}">—</td>
+        <td th:text="${p.porcentajeFinanciero}">—</td>
+        <td th:text="${p.observaciones}">—</td>
+    </tr>
+</table>
+
+<div class="hdr">TEMAS A CARGO</div>
+<table class="grid"><tr><td class="textarea-mock" th:text="${model.temasACargo.texto}">—</td></tr></table>
+
+<div class="page-break"></div>
+
+<div class="hdr">TEMAS A CARGO (narrativa)</div>
+<table class="grid"><tr><td class="textarea-mock" th:text="${model.temasACargoNarrativa.texto}">—</td></tr></table>
+
+<div class="hdr">DECLARACIONES DEL CONTRATISTA — DECLARACIÓN JURAMENTADA</div>
+<p class="small" th:text="${model.declaracionJuramentada.textoLeyes}">—</p>
+<table class="grid">
+    <tr><td colspan="3">Respecto del año anterior mis ingresos totales fueron superiores a 1.400 UVT...</td>
+        <td class="chk" th:text="${model.declaracionJuramentada.ingresosSuperiores1400Uvt ? 'X' : ''}"></td></tr>
+</table>
+
+<div class="hdr">DEDUCCIONES</div>
+<table class="grid">
+    <tr><td>Anexo soporte AFC</td><td class="chk" th:text="${model.deducciones.deduccionAfc ? 'X' : ''}"></td></tr>
+    <tr><td>Anexo pensión voluntaria</td><td class="chk" th:text="${model.deducciones.deduccionPensionVoluntaria ? 'X' : ''}"></td></tr>
+    <tr><td>Anexo intereses vivienda</td><td class="chk" th:text="${model.deducciones.deduccionVivienda ? 'X' : ''}"></td></tr>
+    <tr><td>Anexo medicina prepagada / seguros salud</td><td class="chk" th:text="${model.deducciones.deduccionPrepagada ? 'X' : ''}"></td></tr>
+</table>
+
+<div class="hdr">Información de dependientes</div>
+<table class="grid">
+    <tr><td>1. Hijos hasta 18 años</td><td class="chk" th:text="${model.informacionDependientes.depHijosMenor18 ? 'X' : ''}"></td></tr>
+    <tr><td>2. Hijos entre 18 y 23 años...</td><td class="chk" th:text="${model.informacionDependientes.depHijos18a23 ? 'X' : ''}"></td></tr>
+    <tr><td>3. Hijos mayores de 18 años dependencia ML...</td><td class="chk" th:text="${model.informacionDependientes.depHijosMayor18Dependencia ? 'X' : ''}"></td></tr>
+    <tr><td>4. Cónyuge o compañero permanente...</td><td class="chk" th:text="${model.informacionDependientes.depConyuge ? 'X' : ''}"></td></tr>
+    <tr><td>5. Padres y hermanos...</td><td class="chk" th:text="${model.informacionDependientes.depPadresHermanos ? 'X' : ''}"></td></tr>
+</table>
+
+<div class="hdr">OBSERVACIONES (Si aplica)</div>
+<table class="grid"><tr><td th:text="${model.observaciones.texto}">—</td></tr></table>
+
+<div class="hdr">FONDO DE EMPLEADOS</div>
+<table class="grid">
+    <tr>        <td class="label">Afiliado al fondo</td><td th:text="${model.fondoEmpleados.afiliado ? 'Sí' : 'No'}">—</td>
+        <td class="label">Autoriza descuento</td><td th:text="${model.fondoEmpleados.autorizaDescuento ? 'Sí' : 'No'}">—</td></tr>
+    <tr><td class="label">Valor del descuento</td><td colspan="3" th:text="${model.fondoEmpleados.valorDescuento}">—</td></tr>
+    <tr><td colspan="4" class="small" th:text="${model.fondoEmpleados.textoBancoDavivienda}">—</td></tr>
+</table>
+
+<div class="hdr">EMBARGOS CONTRATISTA</div>
+<table class="grid">
+    <tr><td class="label">Declaro bajo juramento embargos vigentes</td><td th:text="${model.embargosContratista.embargosVigentes ? 'Sí' : 'No'}">—</td>
+        <td class="label">A favor de</td><td th:text="${model.embargosContratista.embargosAFavorDe}">—</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<div class="hdr">EMBARGOS (detalle)</div>
+<table class="grid">
+    <tr><td class="label">¿Cuenta con embargos vigentes?</td><td th:text="${model.embargosDetalle.embargosSiNo}">—</td>
+        <td class="label">A favor de</td><td th:text="${model.embargosDetalle.embargosFavorDeDetalle}">—</td></tr>
+</table>
+
+<div class="hdr">OBSERVACIONES SOBRE EL PERIODO CERTIFICADO (Si aplica)</div>
+<table class="grid"><tr><td th:text="${model.observacionesPeriodoCertificado.texto}">—</td></tr></table>
+
+<div class="hdr">DOCUMENTOS APORTADOS POR EL CONTRATISTA</div>
+<table class="grid">
+    <tr><th>SOPORTES CUENTA</th><th>EJECUCIÓN</th></tr>
+    <tr><td th:text="${model.documentosAportados.soportesCuenta}">—</td>
+        <td th:text="${model.documentosAportados.ejecucion}">—</td></tr>
+</table>
+
+<div class="firma-contratista">
+    <div class="firma-linea"></div>
+    <p class="firma-titulo">CONTRATISTA</p>
+    <p class="firma-cert" th:text="${model.firmaContratista.certificacionLinea1}">—</p>
+    <p class="firma-cert" th:text="${model.firmaContratista.certificacionLinea2}">—</p>
+</div>
+
+</body>
+</html>

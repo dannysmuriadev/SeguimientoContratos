@@ -1,0 +1,17 @@
+ALTER TABLE IF EXISTS seguimientos.payment_tracking_step_pila
+    ALTER COLUMN valor_cotizado DROP NOT NULL;
+
+ALTER TABLE IF EXISTS seguimientos.payment_tracking_step_pila
+    ALTER COLUMN dias_cotizados DROP NOT NULL;
+
+ALTER TABLE IF EXISTS seguimientos.payment_tracking_step_pila
+    ALTER COLUMN numero_planilla DROP NOT NULL;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN nombre_supervisor;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN identificacion_supervisor;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN fecha_certificacion;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN numero_certificacion;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN certificacion_1;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN certificacion_2;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN certificacion_6;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN certificacion_7;
+ALTER TABLE seguimientos.payment_tracking_step_supervisor_certification DROP COLUMN certificacion_8;

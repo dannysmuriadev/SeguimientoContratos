@@ -1,0 +1,471 @@
+{
+  "info": {
+    "_postman_id": "8f18f52a-c6d8-4c81-9c90-7f6be7f35543",
+    "name": "SeguimientoBack - Payment Tracking",
+    "description": "Coleccion para probar los endpoints de Payment Tracking implementados en SeguimientoBack.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8783/seguimientos-contratos-ws"
+    },
+    {
+      "key": "contratoId",
+      "value": "CT-2023-001"
+    },
+    {
+      "key": "reportId",
+      "value": "1"
+    },
+    {
+      "key": "supplementaryDocumentId",
+      "value": "1"
+    },
+    {
+      "key": "contractorDocumentId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalogos",
+      "item": [
+        {
+          "name": "GET Tipos de pago",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/catalogs/payment-types"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "POST Crear reporte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contratoId\": \"{{contratoId}}\",\n  \"fechaInicio\": \"2026-02-01\",\n  \"fechaFin\": \"2026-02-28\",\n  \"tipoPago\": \"Primer Pago\",\n  \"numeroPago\": 1,\n  \"cantidadTotalPagos\": 12,\n  \"valorPago\": 5000000.00\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports"
+          }
+        },
+        {
+          "name": "GET Listar reportes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports"
+          }
+        },
+        {
+          "name": "GET Listar reportes por contrato",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/by-contract/{{contratoId}}"
+          }
+        },
+        {
+          "name": "GET Obtener reporte por id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}"
+          }
+        },
+        {
+          "name": "PUT Actualizar metadatos reporte",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"BORRADOR\",\n  \"tipoPago\": \"Pago Intermedio\",\n  \"numeroPago\": 2,\n  \"cantidadTotalPagos\": 12,\n  \"valorPago\": 4500000.00\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}"
+          }
+        },
+        {
+          "name": "DELETE Eliminar reporte",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 1 - Tracking",
+      "item": [
+        {
+          "name": "POST Guardar tracking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2026-02-01\",\n  \"fechaFin\": \"2026-02-28\",\n  \"tipoPago\": \"Primer Pago\",\n  \"numeroPago\": 1,\n  \"totalPagos\": 12,\n  \"valorPago\": 5000000.00,\n  \"esFacturadorElectronico\": false,\n  \"obligaciones\": [\n    {\n      \"descripcion\": \"Entrega informe\",\n      \"actividad\": \"Redaccion\",\n      \"soporte\": \"PDF\",\n      \"completado\": true,\n      \"orden\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/tracking"
+          }
+        },
+        {
+          "name": "GET Tracking",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/tracking"
+          }
+        },
+        {
+          "name": "PUT Actualizar tracking (legacy keys)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2026-02-01\",\n  \"endDate\": \"2026-02-28\",\n  \"paymentType\": \"Pago Intermedio\",\n  \"paymentNumber\": 2,\n  \"paymentTotal\": 12,\n  \"paymentValue\": 4100000.00,\n  \"isElectronicBiller\": true,\n  \"obligations\": [\n    {\n      \"description\": \"Seguimiento tecnico\",\n      \"activity\": \"Revision\",\n      \"support\": \"Acta\",\n      \"completed\": true,\n      \"orden\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/tracking"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 2 - Retention",
+      "item": [
+        {
+          "name": "POST Guardar retention",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingresosSuperaUvt\": false,\n  \"tieneSoporteAfc\": false,\n  \"tieneSoportePensionVoluntaria\": false,\n  \"tieneSoporteInteresesVivienda\": true,\n  \"tieneSoporteMedicinaPrepagada\": false,\n  \"hijosMenores18\": true,\n  \"hijos18A23\": false,\n  \"hijosDiscapacitados\": false,\n  \"conyugueACargo\": true,\n  \"padresHermanosACargo\": false,\n  \"observaciones\": \"Sin novedades\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/retention"
+          }
+        },
+        {
+          "name": "GET Retention",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/retention"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 3 - AHE Execution",
+      "item": [
+        {
+          "name": "POST Guardar ahe-execution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valorHonorarios\": 5000000,\n  \"ibcCalculado\": 2000000,\n  \"nivelRiesgoArl\": \"Riesgo I\",\n  \"cotizaPension\": true,\n  \"numeroPlanilla\": \"PLA-100\",\n  \"diasCotizados\": 30,\n  \"valorCotizado\": 1800000,\n  \"valorSalud\": 250000,\n  \"valorPension\": 320000,\n  \"valorArl\": 45000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/ahe-execution"
+          }
+        },
+        {
+          "name": "GET AHE Execution",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/ahe-execution"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 4 - PILA",
+      "item": [
+        {
+          "name": "POST Guardar PILA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"esAfiliadoCajaEmpleados\": false,\n  \"tieneEmbargosVigentes\": false,\n  \"observacionesPeriodoCertificado\": \"Todo correcto\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/pila"
+          }
+        },
+        {
+          "name": "GET PILA",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/pila"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 5 - Supplementary",
+      "item": [
+        {
+          "name": "POST Guardar supplementary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentoSoporteCuenta\": \"soporte_cuenta.pdf\",\n  \"documentoSoporteEjecucion\": \"soporte_ejecucion.pdf\",\n  \"informeFirmado\": \"informe_firmado.pdf\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supplementary"
+          }
+        },
+        {
+          "name": "GET Supplementary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supplementary"
+          }
+        },
+        {
+          "name": "POST Upload documento supplementary",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "nombreArchivo",
+                  "type": "text",
+                  "value": "soporte_cuenta.pdf"
+                },
+                {
+                  "key": "tipoDocumento",
+                  "type": "text",
+                  "value": "cuenta"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supplementary/documents"
+          }
+        },
+        {
+          "name": "DELETE Documento supplementary",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supplementary/documents/{{supplementaryDocumentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 6 - Contractor Signature",
+      "item": [
+        {
+          "name": "POST Guardar contractor-signature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractorName\": \"Juan Perez\",\n  \"contractorId\": \"123456789\",\n  \"signatureDate\": \"2026-02-15\",\n  \"signatureStatus\": \"signed\",\n  \"observations\": \"Sin observaciones\",\n  \"accountSupportDoc\": \"cuenta.pdf\",\n  \"executionSupportDoc\": \"ejecucion.pdf\",\n  \"signedReportDoc\": \"informe_firmado.pdf\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/contractor-signature"
+          }
+        },
+        {
+          "name": "GET Contractor Signature",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/contractor-signature"
+          }
+        },
+        {
+          "name": "POST Upload documento contractor",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "nombreArchivo",
+                  "type": "text",
+                  "value": "informe_firmado.pdf"
+                },
+                {
+                  "key": "tipoDocumento",
+                  "type": "text",
+                  "value": "signed_report"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/contractor-signature/documents"
+          }
+        },
+        {
+          "name": "DELETE Documento contractor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/contractor-signature/documents/{{contractorDocumentId}}"
+          }
+        },
+        {
+          "name": "GET Generar PDF contractor",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/contractor-signature/generate-pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paso 8 - Supervisor Certification",
+      "item": [
+        {
+          "name": "POST Guardar supervisor-certification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supervisorName\": \"Supervisor Uno\",\n  \"supervisorId\": \"987654321\",\n  \"certificationDate\": \"2026-02-20\",\n  \"certificationNumber\": \"CERT-2026-01\",\n  \"certificationStatus\": \"approved\",\n  \"cert1\": true,\n  \"cert2\": true,\n  \"cert6\": false,\n  \"cert7\": true,\n  \"cert8\": true,\n  \"finalComments\": \"Aprobado\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supervisor-certification"
+          }
+        },
+        {
+          "name": "GET Supervisor Certification",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supervisor-certification"
+          }
+        },
+        {
+          "name": "POST Upload documento supervisor",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "nombreArchivo",
+                  "type": "text",
+                  "value": "certificacion_supervisor.pdf"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supervisor-certification/document"
+          }
+        },
+        {
+          "name": "DELETE Documento supervisor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/reports/{{reportId}}/supervisor-certification/document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auxiliares por contrato",
+      "item": [
+        {
+          "name": "GET Obligaciones del contrato",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/contracts/{{contratoId}}/obligations"
+          }
+        },
+        {
+          "name": "POST Crear obligacion contrato",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"OBL-CT-01\",\n  \"descripcion\": \"Entrega de informe mensual\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payment-tracking/contracts/{{contratoId}}/obligations"
+          }
+        },
+        {
+          "name": "GET Reportes del contrato",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payment-tracking/contracts/{{contratoId}}/reports"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+HELP.md
+/target/
+
+### Spec Kit / SDD ###
+# Versionar infraestructura SDD y specs; no ignorar .specify/ ni specs/
+
+### Cursor (agente) ###
+# Skills y reglas del equipo — versionar
+!.cursor/skills/
+!.cursor/rules/
+# Estado local del agente — no versionar
+.cursor/projects/
+.cursor/plans/
+.cursor/*.log
+.cursor/mcp.local.json
+!.mvn/wrapper/maven-wrapper.jar
+.cursor
+*.md
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+/build/

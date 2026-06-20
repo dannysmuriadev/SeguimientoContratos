@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Manifiesto de CI/CD para GitHub Actions — SeguimientoBack (UNGRD)
+  Workflow asociado: .github/workflows/build.yml
+
+  Secrets: crear en GitHub → Settings → Environments → [nombre entorno] → Environment secrets
+  Variables no sensibles: mismo Environment → Environment variables (o Repository variables)
+
+  Para compilar (mvn package) NO se requieren secrets de runtime.
+  Los secrets marcados requiredInDeploy="true" se usan al desplegar o generar application.properties por entorno.
+-->
+<deploy xmlns="https://interkont.co/schemas/deploy/v1"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://interkont.co/schemas/deploy/v1 deploy.xsd">
+
+    <project>
+        <name>SeguimientoBack</name>
+        <description>Servicios REST Seguimiento de Contratos / Payment Tracking UNGRD</description>
+        <groupId>co.com.interkont</groupId>
+        <artifactId>Siente3Web-WS-Obligaciones-Segumientos-Contratos-Ungrd</artifactId>
+        <version>1.0-Beta</version>
+        <packaging>jar</packaging>
+        <contextPath>/seguimientos-contratos-v2</contextPath>
+        <defaultPort>8785</defaultPort>
+    </project>
+
+    <githubActions>
+        <workflow file=".github/workflows/build.yml"/>
+        <runner>ubuntu-latest</runner>
+        <!-- Nombre del Environment en GitHub; el job debe declarar environment con este valor -->
+        <environment>TEST-13.59.X.X</environment>
+        <environmentVariable>SEGUIMIENTO_BACK_GITHUB_ENVIRONMENT</environmentVariable>
+        <triggers>
+            <event>push</event>
+            <event>pull_request</event>
+            <branch>SeguimientoUNGRD</branch>
+        </triggers>
+    </githubActions>
+
+    <build>
+        <tool>maven</tool>
+        <wrapper>mvnw</wrapper>
+        <javaVersion>11</javaVersion>
+        <javaDistribution>temurin</javaDistribution>
+        <!-- Objetivo del pipeline actual: compilar y empaquetar JAR -->
+        <goals>clean package -Dmaven.test.skip=true</goals>
+        <artifactOutput>target/Siente3Web-WS-Obligaciones-Segumientos-Contratos-Ungrd-*.jar</artifactOutput>
+    </build>
+
+    <!--
+      Variables de repositorio (GitHub Actions → Variables).
+      No almacenar contraseñas aquí; usar <secrets> para datos sensibles.
+    -->
+    <variables>
+        <variable name="SEGUIMIENTO_BACK_JAVA_VERSION"
+                  default="11"
+                  description="Versión de Java para el job de compilación"/>
+        <variable name="SEGUIMIENTO_BACK_MAVEN_GOALS"
+                  default="clean package -Dmaven.test.skip=true"
+                  description="Goals Maven ejecutados en CI"/>
+        <variable name="SEGUIMIENTO_BACK_SERVER_PORT"
+                  default="8785"
+                  mapsTo="server.port"
+                  description="Puerto HTTP del servicio"/>
+        <variable name="SEGUIMIENTO_BACK_CONTEXT_PATH"
+                  default="/seguimientos-contratos-v2"
+                  mapsTo="server.servlet.contextPath"
+                  description="Context path Spring Boot"/>
+        <variable name="SEGUIMIENTO_BACK_ALARMAS_DISPATCH_PATH"
+                  default="envio-correos"
+                  mapsTo="app.endpoint.url_alarmas.dispatch-path"
+                  description="Path relativo del webhook de envío de correos"/>
+        <variable name="SEGUIMIENTO_BACK_ALARMAS_CONNECT_TIMEOUT_MS"
+                  default="5000"
+                  mapsTo="payment.tracking.alarms.connect-timeout-ms"/>
+        <variable name="SEGUIMIENTO_BACK_ALARMAS_READ_TIMEOUT_MS"
+                  default="10000"
+                  mapsTo="payment.tracking.alarms.read-timeout-ms"/>
+        <variable name="SEGUIMIENTO_BACK_DOCUMENTS_DOWNLOAD_PATH"
+                  default="/getDocument/{idDoc}"
+                  mapsTo="payment.tracking.documents.download-path"/>
+        <variable name="SEGUIMIENTO_BACK_DOCUMENTS_DOWNLOAD_FALLBACK_PATH"
+                  default="/getDocumento/{idDoc}"
+                  mapsTo="payment.tracking.documents.download-fallback-path"/>
+        <variable name="SEGUIMIENTO_BACK_BIRT_SUPERVISOR_REPORT_DESIGN"
+                  default="report/siente3/reportesupervisor.rptdesign"
+                  mapsTo="payment.tracking.birt.supervisor-report-design"/>
+        <variable name="SEGUIMIENTO_BACK_AUTH_HEADER"
+                  default="X-API-KEY"
+                  mapsTo="seguridad.autenticacion.header"/>
+        <variable name="SEGUIMIENTO_BACK_JWT_HEADER"
+                  default="Authorization"
+                  mapsTo="security.jwt.header"/>
+        <variable name="SEGUIMIENTO_BACK_JWT_PREFIX"
+                  default="Ikont"
+                  mapsTo="security.jwt.prefix"/>
+        <variable name="SEGUIMIENTO_BACK_CORS_ALLOWED_ORIGINS"
+                  default="*"
+                  mapsTo="security.cors.allowed-origins"/>
+
+        <!-- Deploy SSH (GitHub Actions → Environment variables) -->
+        <variable name="SEGUIMIENTO_BACK_SSH_PORT"
+                  default="22"
+                  description="Puerto SSH del servidor destino"/>
+        <variable name="SEGUIMIENTO_BACK_SSH_JAR_NAME"
+                  default="Siente3Web-WS-Obligaciones-Segumientos-Contratos-Ungrd-1.0-Beta.jar"
+                  description="Nombre del JAR en el servidor (debe coincidir con el artefacto Maven)"/>
+        <variable name="SEGUIMIENTO_BACK_SSH_JAVA_BIN"
+                  default="/usr/lib/jvm/jdk-11/bin/java"
+                  description="Ruta al ejecutable java en el servidor destino"/>
+        <variable name="SEGUIMIENTO_BACK_SSH_LOG_FILE"
+                  default=""
+                  example="/srv/tomcat/microservices/bonita/bonita2024/Siente3Web-WS-Obligaciones-Segumientos-Contratos-Ungrd-1.0-Beta.log"
+                  description="Log de nohup; vacío = REMOTE_DIR + nombre del JAR con extensión .log"/>
+    </variables>
+
+    <!--
+      Secrets del GitHub Environment (Settings → Environments → TEST-13.59.X.X → Secrets).
+      Nombre exacto a usar al crear cada secret.
+      requiredInBuild="false" → la compilación CI no los necesita.
+      requiredInDeploy="true" → necesarios en el servidor / despliegue.
+    -->
+    <secrets>
+        <!-- Base de datos PostgreSQL -->
+        <secret name="SEGUIMIENTO_BACK_DATASOURCE_URL"
+                mapsTo="spring.datasource.url"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="jdbc:postgresql://host:5432/siente3_bpmv2"
+                description="URL JDBC PostgreSQL"/>
+        <secret name="SEGUIMIENTO_BACK_DATASOURCE_USERNAME"
+                mapsTo="spring.datasource.username"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                description="Usuario BD"/>
+        <secret name="SEGUIMIENTO_BACK_DATASOURCE_PASSWORD"
+                mapsTo="spring.datasource.password"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                description="Contraseña BD"/>
+
+        <!-- API Key interna -->
+        <secret name="SEGUIMIENTO_BACK_AUTH_SECRETO"
+                mapsTo="seguridad.autenticacion.secreto"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                description="Valor del header X-API-KEY para integraciones salientes/entrantes"/>
+
+        <!-- Alarmas / envío de correos -->
+        <secret name="SEGUIMIENTO_BACK_URL_ALARMAS"
+                mapsTo="app.endpoint.url_alarmas"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="http://localhost:8887/api/"
+                description="URL base del servicio de alarmas (termina en /api/)"/>
+
+        <!-- Documentos externos -->
+        <secret name="SEGUIMIENTO_BACK_DOCUMENTS_UPLOAD_URL"
+                mapsTo="payment.tracking.documents.upload-url"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="http://host:9473/uploadfile"/>
+        <secret name="SEGUIMIENTO_BACK_DOCUMENTS_DOWNLOAD_BASE_URL"
+                mapsTo="payment.tracking.documents.download-base-url"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="http://host:9473"/>
+
+        <!-- BIRT PDF supervisor -->
+        <secret name="SEGUIMIENTO_BACK_BIRT_BASE_URL"
+                mapsTo="payment.tracking.birt.base-url"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="http://host/birt/run"/>
+
+        <!-- Opcional: portal firma mock / real -->
+        <secret name="SEGUIMIENTO_BACK_MOCK_SIGNATURE_PORTAL_BASE"
+                mapsTo="payment.tracking.mock-signature-portal-base"
+                requiredInBuild="false"
+                requiredInDeploy="false"
+                example="https://firma-ejemplo.invalid/login"/>
+
+        <!-- Deploy SSH: sesión + directorio remoto (Environment secrets) -->
+        <secret name="SEGUIMIENTO_BACK_SSH_PRIVATE_KEY"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                description="Clave privada SSH completa (PEM/OpenSSH). NO commitear; la pública va en authorized_keys del servidor"/>
+        <secret name="SEGUIMIENTO_BACK_SSH_HOST"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="13.59.62.87"
+                description="IP o hostname del servidor destino"/>
+        <secret name="SEGUIMIENTO_BACK_SSH_USER"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="deploy"
+                description="Usuario SSH con acceso de escritura a REMOTE_DIR"/>
+        <secret name="SEGUIMIENTO_BACK_SSH_REMOTE_DIR"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                example="/srv/tomcat/microservices/bonita/bonita2024"
+                description="Directorio remoto del JAR (debe existir y ser escribible)"/>
+        <secret name="SEGUIMIENTO_BACK_SUDO_PASSWORD"
+                requiredInBuild="false"
+                requiredInDeploy="true"
+                description="Contraseña sudo de dmuria; se usa con sudo -S (igual que deploy.cmd local)"/>
+    </secrets>
+
+    <mapping>
+        <!-- Spring Boot acepta env vars con el mismo nombre o SPRING_APPLICATION_JSON -->
+        <rule type="environment">SEGUIMIENTO_BACK_DATASOURCE_URL → SPRING_DATASOURCE_URL</rule>
+        <rule type="environment">SEGUIMIENTO_BACK_DATASOURCE_USERNAME → SPRING_DATASOURCE_USERNAME</rule>
+        <rule type="environment">SEGUIMIENTO_BACK_DATASOURCE_PASSWORD → SPRING_DATASOURCE_PASSWORD</rule>
+        <rule type="environment">SEGUIMIENTO_BACK_AUTH_SECRETO → SEGURIDAD_AUTENTICACION_SECRETO</rule>
+        <rule type="environment">SEGUIMIENTO_BACK_URL_ALARMAS → APP_ENDPOINT_URL_ALARMAS</rule>
+    </mapping>
+
+    <phases>
+        <phase name="compile" description="Validar compilación Maven en CI">
+            <step>checkout</step>
+            <step>setup-java</step>
+            <step>maven-build</step>
+            <step>upload-artifact</step>
+        </phase>
+        <phase name="deploy" description="stop → SCP → nohup vía SSH (push SeguimientoUNGRD)" enabled="true">
+            <requiresSecrets>true</requiresSecrets>
+            <step>verify-ssh-secrets</step>
+            <step>download-artifact</step>
+            <step>stop-remote-service</step>
+            <step>copy-jar-to-server</step>
+            <step>start-remote-service-nohup</step>
+        </phase>
+    </phases>
+
+</deploy>

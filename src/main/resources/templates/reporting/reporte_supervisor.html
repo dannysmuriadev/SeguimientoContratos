@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Reporte Supervisor</title>
+    <style type="text/css">
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; margin: 16px; color: #111; }
+        .report-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #ccc; }
+        .logo-ministerio { height: 64px; width: auto; object-fit: contain; flex-shrink: 0; }
+        .report-header-title { font-weight: bold; font-size: 13px; color: #8B1538; }
+        .report-header-subtitle { font-size: 10px; color: #333; margin-top: 2px; }
+        .reporte-bloque + .reporte-bloque { border-top: 1px solid #d0d0d0; margin-top: 14px; padding-top: 12px; }
+        .hdr { background: #002060; color: #ffffff; font-weight: bold; padding: 6px 8px; margin-top: 10px; text-align: center; }
+        table.grid { width: 100%; border-collapse: collapse; margin-top: 0; }
+        table.grid td, table.grid th { border: 1px solid #333; padding: 5px 6px; vertical-align: top; }
+        .label { background: #e8eef7; font-weight: bold; width: 22%; }
+        .txt-izq { text-align: left; line-height: 1.35; white-space: pre-line; }
+        .chk { text-align: center; width: 40px; }
+        .firma-supervisor { margin-top: 32px; text-align: center; width: 100%; }
+        .firma-linea { border-top: 1px solid #000; width: 42%; margin: 0 auto 12px auto; height: 0; }
+        .firma-titulo { font-weight: bold; font-size: 11px; margin: 0 0 10px 0; letter-spacing: 0.02em; }
+        .firma-cert { margin: 0 auto; font-size: 9px; color: #5c5c5c; line-height: 1.35; max-width: 380px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/header_institucional :: headerInstitucional}"></div>
+
+<div class="reporte-bloque">
+<div class="hdr">CERTIFICACIÓN DE LA SUPERVISIÓN</div>
+<table class="grid">
+    <tr><td class="label">Fecha de la certificación</td><td th:text="${model.certificacionSupervision.fechaCertificacion}">—</td>
+        <td class="label">Unidad ejecutora del gasto</td><td th:text="${model.certificacionSupervision.unidadEjecutoraGasto}">—</td></tr>
+    <tr><td class="label">N° del contrato</td><td th:text="${model.certificacionSupervision.numeroContrato}">—</td>
+        <td class="label">N° de ratificación</td><td th:text="${model.certificacionSupervision.numeroRatificacion}">—</td></tr>
+    <tr><td class="label">Tipo de contratista</td><td th:text="${model.certificacionSupervision.tipoContratista}">—</td>
+        <td class="label">Tipo de contrato</td><td th:text="${model.certificacionSupervision.tipoContrato}">—</td></tr>
+    <tr><td class="label">Nombre del contratista</td><td th:text="${model.certificacionSupervision.nombreContratista}">—</td>
+        <td class="label">N° de identificación</td><td th:text="${model.certificacionSupervision.identificacionContratista}">—</td></tr>
+    <tr><td class="label">Nombre del representante legal</td><td th:text="${model.certificacionSupervision.nombreRepresentanteLegal}">—</td>
+        <td class="label">N° de identificación</td><td th:text="${model.certificacionSupervision.identificacionRepresentanteLegal}">—</td></tr>
+    <tr><td class="label">Fecha terminación contrato</td><td th:text="${model.certificacionSupervision.fechaTerminacionContrato}">—</td>
+        <td class="label">Valor final contrato</td><td th:text="${model.certificacionSupervision.valorFinalContrato}">—</td></tr>
+    <tr><td class="label">Tipo de pago</td><td th:text="${model.certificacionSupervision.tipoPago}">—</td>
+        <td class="label">Período informado</td><td th:text="${model.certificacionSupervision.periodoInformado}">—</td></tr>
+    <tr><td class="label">N° de informe</td><td colspan="3" th:text="${model.certificacionSupervision.numeroInforme}">—</td></tr>
+    <tr><td class="label">Número de factura</td><td th:text="${model.certificacionSupervision.numeroFactura}">—</td>
+        <td class="label">Fecha de la factura</td><td th:text="${model.certificacionSupervision.fechaFactura}">—</td></tr>
+    <tr><td class="label">Valor del IVA</td><td th:text="${model.certificacionSupervision.valorIva}">—</td>
+        <td class="label">Valor a pagar</td><td th:text="${model.certificacionSupervision.valorAPagar}">—</td></tr>
+    <tr><td class="label">Valor a pagar en letras</td><td colspan="3" th:text="${model.certificacionSupervision.valorAPagarLetras}">—</td></tr>
+    <tr><td class="label">Número cuenta bancaria</td><td th:text="${model.certificacionSupervision.numeroCuentaBancaria}">—</td>
+        <td class="label">Tipo de cuenta</td><td th:text="${model.certificacionSupervision.tipoCuenta}">—</td></tr>
+    <tr><td class="label">Entidad financiera</td><td colspan="3" th:text="${model.certificacionSupervision.entidadFinanciera}">—</td></tr>
+    <tr>
+        <td class="label">Valor de honorarios (sin IVA)</td><td th:text="${model.certificacionSupervision.valorHonorariosSinIva}">—</td>
+        <td class="label">Valor cotizado</td><td th:text="${model.certificacionSupervision.valorCotizado}">—</td></tr>
+    <tr>
+        <td class="label">Período cotizado</td><td th:text="${model.certificacionSupervision.periodoCotizado}">—</td>
+        <td class="label">Nivel de riesgo</td><td th:text="${model.certificacionSupervision.nivelRiesgo}">—</td></tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">LUGAR DE EJECUCIÓN Y PORCENTAJE DE INVERSIÓN</div>
+<table class="grid">
+    <tr>
+        <th>Lugar de ejecución</th>
+        <th>Porcentaje de inversión</th>
+    </tr>
+    <tr th:each="l : ${model.lugarEjecucionInversion.filas}">
+        <td th:text="${l.lugarEjecucion}">—</td>
+        <td th:text="${l.porcentajeInversion}">—</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">MODIFICACIONES (Si aplican)</div>
+<table class="grid">
+    <tr>
+        <th>Tipo de modificación</th>
+        <th>Fecha de suscripción</th>
+        <th>Extremos de la modificación</th>
+        <th>Valor modificación</th>
+        <th>Fecha Reinicio</th>
+    </tr>
+    <tr th:each="f : ${model.modificaciones.filas}">
+        <td th:text="${f.tipoModificacion}">—</td>
+        <td th:text="${f.fechaSuscripcion}">—</td>
+        <td th:text="${f.extremosModificacion}">—</td>
+        <td th:text="${f.valorModificacion}">—</td>
+        <td th:text="${f.fechaReinicio}">—</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">FORMAS DE PAGO (MODIFICACIONES)</div>
+<table class="grid">
+    <tr>
+        <th>Forma de pago</th>
+        <th>Fecha modificación</th>
+        <th>Descripción</th>
+    </tr>
+    <tr th:each="fp : ${model.formasPagoModificacion.filas}">
+        <td th:text="${fp.formaPago}">—</td>
+        <td th:text="${fp.fechaModificacion}">—</td>
+        <td class="txt-izq" th:text="${fp.descripcion}">—</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">CÓDIGO BPIN PARA OBLIGAR</div>
+<table class="grid">
+    <tr>
+        <th>Rubro</th>
+        <th>Descripción</th>
+        <th>Valor a obligar</th>
+    </tr>
+    <tr th:each="b : ${model.codigoBpinObligar.filas}">
+        <td th:text="${b.rubro}">—</td>
+        <td th:text="${b.descripcion}">—</td>
+        <td th:text="${b.valorAObligar}">—</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">CÓDIGO DE RUBRO PARA OBLIGAR</div>
+<table class="grid">
+    <tr>
+        <th>ID. Posición Uso</th>
+        <th>Descripción Posición Uso</th>
+        <th>ID. Uso Presupuestal</th>
+        <th>Descripción Uso Presupuestal</th>
+        <th>Valor a obligar</th>
+    </tr>
+    <tr th:each="r : ${model.codigoRubroObligar.filas}">
+        <td th:text="${r.idPosicionUso}">—</td>
+        <td th:text="${r.descripcionPosicionUso}">—</td>
+        <td th:text="${r.idUsoPresupuestal}">—</td>
+        <td th:text="${r.descripcionUsoPresupuestal}">—</td>
+        <td th:text="${r.valorAObligar}">—</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">OBSERVACIONES SOBRE EL PAGO (Si aplica)</div>
+<table class="grid"><tr><td class="txt-izq" th:text="${model.observacionesPago.texto}">—</td></tr></table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">VALIDACIONES APOYO A LA SUPERVISIÓN</div>
+<table class="grid">
+    <tr><th>Validación</th></tr>
+    <tr th:each="a : ${model.validacionesApoyoSupervision.filas}">
+        <td class="txt-izq" th:text="${a.descripcionApoyo}">—</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque">
+<div class="hdr">CERTIFICACIÓN SUPERVISOR</div>
+<table class="grid">
+    <tr>
+        <td class="txt-izq">Que se revisó, validó y en consecuencia se certifica que el reporte presentado por el
+            contratista con consecutivo
+            <span th:text="${model.certificacionSupervisor.consecutivoReporte}">—</span>, cumple con lo requerido.</td>
+    </tr>
+    <tr th:each="it : ${model.certificacionSupervisor.items}">
+        <td class="txt-izq" th:text="${it.descripcionItem}">—</td>
+        <td class="chk">✓</td>
+    </tr>
+</table>
+</div>
+
+<div class="reporte-bloque firma-supervisor">
+    <div class="firma-linea"></div>
+    <p class="firma-titulo">SUPERVISOR</p>
+    <p class="firma-cert">Certifico que la información aquí suministrada ha sido constatada frente a los documentos que
+        han sido presentados como soporte durante la ejecución del contrato.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Coloque aquí el archivo logo-ungrd.png (logo oficial de UNGRD).
+# Este archivo mantiene el directorio en el repositorio git.
+# PdfGenerationService usa este directorio como baseUri para resolver imágenes en las plantillas HTML.
