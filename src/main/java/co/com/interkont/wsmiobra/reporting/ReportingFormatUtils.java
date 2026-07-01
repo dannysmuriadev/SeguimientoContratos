@@ -30,6 +30,10 @@ public final class ReportingFormatUtils {
         return value != null && !value.trim().isEmpty() ? value.trim() : EMPTY;
     }
 
+    public static String noAplica(String value) {
+        return value != null && !value.trim().isEmpty() ? value.trim() : "No aplica";
+    }
+
     public static String formatFecha(LocalDate fecha) {
         if (fecha == null) {
             return EMPTY;

@@ -13,7 +13,10 @@ import co.com.interkont.wsmiobra.models.PaymentTrackingReport;
 public interface ReporteContratistaSeguimientoHeaderRepository extends Repository<PaymentTrackingReport, Integer> {
 
     @Query(value =
-            "SELECT track.numero_ratificacion AS numeroRatificacion, "
+            "SELECT CASE "
+                    + "WHEN track.numero_ratificacion IS NULL OR BTRIM(track.numero_ratificacion) = '' "
+                    + "THEN 'No aplica' "
+                    + "ELSE track.numero_ratificacion END AS numeroRatificacion, "
                     + "track.valor_iva AS valorIva "
                     + "FROM seguimientos.payment_tracking_reports report "
                     + "LEFT JOIN seguimientos.payment_tracking_step_tracking track "

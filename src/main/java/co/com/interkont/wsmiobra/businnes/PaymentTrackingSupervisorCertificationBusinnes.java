@@ -22,6 +22,7 @@ import co.com.interkont.wsmiobra.businnes.paymenttracking.alarms.PaymentTracking
 import co.com.interkont.wsmiobra.businnes.paymenttracking.alarms.PaymentTrackingAlarmType;
 import co.com.interkont.wsmiobra.config.Constantes;
 import co.com.interkont.wsmiobra.config.SecurityUserContext;
+import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupervisorCertificationFormDataRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupervisorCertificationRequestDto;
 import co.com.interkont.wsmiobra.models.PaymentTrackingCatalogSupervisorCertification;
 import co.com.interkont.wsmiobra.models.PaymentTrackingReport;
@@ -56,6 +57,44 @@ public class PaymentTrackingSupervisorCertificationBusinnes {
     private PaymentTrackingAlarmDispatcher alarmDispatcher;
 
     @Transactional
+    public ResponseEntity<?> saveOrUpdateSupervisorCertificationFormData(Integer reportId,
+            PaymentTrackingSupervisorCertificationFormDataRequestDto payload) {
+        ResponseGeneric response = new ResponseGeneric();
+        try {
+            String currentUsername = SecurityUserContext.getCurrentUsernameOrSystem();
+            Optional<PaymentTrackingReport> reportFind = reportService.findById(reportId);
+            if (!reportFind.isPresent()) {
+                response.setStatus(false);
+                response.setStatusText("Error");
+                response.setMessage("No se encontró el reporte.");
+                return new ResponseEntity<ResponseGeneric>(response, HttpStatus.NOT_FOUND);
+            }
+
+            PaymentTrackingStepSupervisorCertification supervisor = stepSupervisorRepo.findByReportId(reportId)
+                    .orElse(new PaymentTrackingStepSupervisorCertification());
+            supervisor.setReportId(reportId);
+            if (supervisor.getEstadoCertificacion() == null || supervisor.getEstadoCertificacion().trim().isEmpty()) {
+                supervisor.setEstadoCertificacion(Constantes.PAYMENT_TRACKING_STATUS_PENDIENTE);
+            }
+            supervisor.setComentariosFinales(payload.getFinalComments());
+            if (supervisor.getId() == null) {
+                supervisor.setFechaCreacion(LocalDateTime.now());
+            } else {
+                supervisor.setFechaModificacion(LocalDateTime.now());
+            }
+            stepSupervisorRepo.save(supervisor);
+
+            persistSupervisorCertificationItems(reportId, payload.getCertificationItems(), currentUsername);
+            return getSupervisorCertification(reportId);
+        } catch (Exception e) {
+            response.setStatus(false);
+            response.setStatusText("Error");
+            response.setMessage(e.getMessage());
+            return new ResponseEntity<ResponseGeneric>(response, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @Transactional
     public ResponseEntity<?> saveOrUpdateSupervisorCertification(Integer reportId, PaymentTrackingSupervisorCertificationRequestDto payload) {
         ResponseGeneric response = new ResponseGeneric();
         try {
@@ -84,72 +123,9 @@ public class PaymentTrackingSupervisorCertificationBusinnes {
             }
             stepSupervisorRepo.save(supervisor);
 
-            List<PaymentTrackingCatalogSupervisorCertification> catalogRows = supervisorCertificationCatalogRepo
-                    .findByActiveTrueOrderByDisplayOrderAscItemNumberAsc();
-            Map<Integer, PaymentTrackingCatalogSupervisorCertification> catalogById = new HashMap<Integer, PaymentTrackingCatalogSupervisorCertification>();
-            for (PaymentTrackingCatalogSupervisorCertification row : catalogRows) {
-                catalogById.put(row.getId(), row);
-            }
-
             List<PaymentTrackingSupervisorCertificationRequestDto.CertificationItemDto> incomingItems = payload
                     .getCertificationItems();
-            List<PaymentTrackingSupervisorCertificationItem> existingRows = supervisorCertificationItemRepo
-                    .findByReportIdOrderByCatalogIdAsc(reportId);
-            Map<Integer, PaymentTrackingSupervisorCertificationItem> existingByCatalogId = new HashMap<Integer, PaymentTrackingSupervisorCertificationItem>();
-            for (PaymentTrackingSupervisorCertificationItem row : existingRows) {
-                if (row.getCatalogId() != null) {
-                    existingByCatalogId.put(row.getCatalogId(), row);
-                }
-            }
-
-            Map<Integer, PaymentTrackingSupervisorCertificationItem> detailRowsByCatalogId = new LinkedHashMap<Integer, PaymentTrackingSupervisorCertificationItem>();
-            Set<Integer> incomingCatalogIds = new HashSet<Integer>();
-            LocalDateTime now = LocalDateTime.now();
-
-            for (PaymentTrackingSupervisorCertificationRequestDto.CertificationItemDto item : incomingItems) {
-                Integer catalogId = item.getCatalogId();
-                if (catalogId == null || !catalogById.containsKey(catalogId)) {
-                    continue;
-                }
-
-                incomingCatalogIds.add(catalogId);
-                Boolean checked = item.getChecked();
-                boolean checkedValue = checked != null && checked.booleanValue();
-
-                PaymentTrackingSupervisorCertificationItem detail = existingByCatalogId.get(catalogId);
-                if (detail == null) {
-                    detail = new PaymentTrackingSupervisorCertificationItem();
-                    detail.setReportId(reportId);
-                    detail.setCatalogId(catalogId);
-                    detail.setCreatedBy(currentUsername);
-                    detail.setCreatedAt(now);
-                } else {
-                    detail.setUpdatedBy(currentUsername);
-                    detail.setUpdatedAt(now);
-                }
-                detail.setChecked(Boolean.valueOf(checkedValue));
-                detailRowsByCatalogId.put(catalogId, detail);
-
-            }
-
-            List<PaymentTrackingSupervisorCertificationItem> detailRows = new ArrayList<PaymentTrackingSupervisorCertificationItem>(
-                    detailRowsByCatalogId.values());
-            if (!detailRows.isEmpty()) {
-                supervisorCertificationItemRepo.saveAll(detailRows);
-            }
-
-            List<PaymentTrackingSupervisorCertificationItem> rowsToDelete = new ArrayList<PaymentTrackingSupervisorCertificationItem>();
-            for (PaymentTrackingSupervisorCertificationItem existing : existingRows) {
-                Integer catalogId = existing.getCatalogId();
-                if (catalogId == null || !incomingCatalogIds.contains(catalogId)) {
-                    rowsToDelete.add(existing);
-                }
-            }
-            if (!rowsToDelete.isEmpty()) {
-                supervisorCertificationItemRepo.deleteAll(rowsToDelete);
-            }
-
-            stepSupervisorRepo.save(supervisor);
+            persistSupervisorCertificationItems(reportId, incomingItems, currentUsername);
 
             boolean notifyContractor = false;
             if (Constantes.PAYMENT_TRACKING_STATUS_DEVUELTO
@@ -233,7 +209,76 @@ public class PaymentTrackingSupervisorCertificationBusinnes {
         result.put("createdAt", supervisor.getFechaCreacion());
         result.put("updatedAt", supervisor.getFechaModificacion());
         result.put("certificationItems", outItems);
+        result.put("formDataPersisted", Boolean.valueOf(supervisor.getId() != null && !detailRows.isEmpty()));
         return new ResponseEntity<Map<String, Object>>(result, HttpStatus.OK);
+    }
+
+    private void persistSupervisorCertificationItems(Integer reportId,
+            List<PaymentTrackingSupervisorCertificationRequestDto.CertificationItemDto> incomingItems,
+            String currentUsername) {
+        List<PaymentTrackingCatalogSupervisorCertification> catalogRows = supervisorCertificationCatalogRepo
+                .findByActiveTrueOrderByDisplayOrderAscItemNumberAsc();
+        Map<Integer, PaymentTrackingCatalogSupervisorCertification> catalogById = new HashMap<Integer, PaymentTrackingCatalogSupervisorCertification>();
+        for (PaymentTrackingCatalogSupervisorCertification row : catalogRows) {
+            catalogById.put(row.getId(), row);
+        }
+
+        List<PaymentTrackingSupervisorCertificationItem> existingRows = supervisorCertificationItemRepo
+                .findByReportIdOrderByCatalogIdAsc(reportId);
+        Map<Integer, PaymentTrackingSupervisorCertificationItem> existingByCatalogId = new HashMap<Integer, PaymentTrackingSupervisorCertificationItem>();
+        for (PaymentTrackingSupervisorCertificationItem row : existingRows) {
+            if (row.getCatalogId() != null) {
+                existingByCatalogId.put(row.getCatalogId(), row);
+            }
+        }
+
+        Map<Integer, PaymentTrackingSupervisorCertificationItem> detailRowsByCatalogId = new LinkedHashMap<Integer, PaymentTrackingSupervisorCertificationItem>();
+        Set<Integer> incomingCatalogIds = new HashSet<Integer>();
+        LocalDateTime now = LocalDateTime.now();
+
+        if (incomingItems != null) {
+            for (PaymentTrackingSupervisorCertificationRequestDto.CertificationItemDto item : incomingItems) {
+                Integer catalogId = item.getCatalogId();
+                if (catalogId == null || !catalogById.containsKey(catalogId)) {
+                    continue;
+                }
+
+                incomingCatalogIds.add(catalogId);
+                Boolean checked = item.getChecked();
+                boolean checkedValue = checked != null && checked.booleanValue();
+
+                PaymentTrackingSupervisorCertificationItem detail = existingByCatalogId.get(catalogId);
+                if (detail == null) {
+                    detail = new PaymentTrackingSupervisorCertificationItem();
+                    detail.setReportId(reportId);
+                    detail.setCatalogId(catalogId);
+                    detail.setCreatedBy(currentUsername);
+                    detail.setCreatedAt(now);
+                } else {
+                    detail.setUpdatedBy(currentUsername);
+                    detail.setUpdatedAt(now);
+                }
+                detail.setChecked(Boolean.valueOf(checkedValue));
+                detailRowsByCatalogId.put(catalogId, detail);
+            }
+        }
+
+        List<PaymentTrackingSupervisorCertificationItem> detailRows = new ArrayList<PaymentTrackingSupervisorCertificationItem>(
+                detailRowsByCatalogId.values());
+        if (!detailRows.isEmpty()) {
+            supervisorCertificationItemRepo.saveAll(detailRows);
+        }
+
+        List<PaymentTrackingSupervisorCertificationItem> rowsToDelete = new ArrayList<PaymentTrackingSupervisorCertificationItem>();
+        for (PaymentTrackingSupervisorCertificationItem existing : existingRows) {
+            Integer catalogId = existing.getCatalogId();
+            if (catalogId == null || !incomingCatalogIds.contains(catalogId)) {
+                rowsToDelete.add(existing);
+            }
+        }
+        if (!rowsToDelete.isEmpty()) {
+            supervisorCertificationItemRepo.deleteAll(rowsToDelete);
+        }
     }
 
     private void markReportStepCompleted(PaymentTrackingReport report, String stepColumn, String currentUsername) {

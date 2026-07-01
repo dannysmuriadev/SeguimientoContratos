@@ -40,6 +40,7 @@ import co.com.interkont.wsmiobra.businnes.paymenttracking.alarms.PaymentTracking
 import co.com.interkont.wsmiobra.config.Constantes;
 import co.com.interkont.wsmiobra.config.SecurityUserContext;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingContractorSignatureRequestDto;
+import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingContractorSupportDocsRequestDto;
 import co.com.interkont.wsmiobra.models.PaymentTrackingContractorSignatureDocument;
 import co.com.interkont.wsmiobra.models.PaymentTrackingReport;
 import co.com.interkont.wsmiobra.models.PaymentTrackingReportAudit;
@@ -117,6 +118,32 @@ public class PaymentTrackingDocumentsBusinnes {
         }
     }
 
+    @Transactional
+    public ResponseEntity<?> saveOrUpdateContractorSupportDocuments(Integer reportId,
+            PaymentTrackingContractorSupportDocsRequestDto payload) {
+        ResponseGeneric response = new ResponseGeneric();
+        try {
+            if (!reportService.findById(reportId).isPresent()) {
+                response.setStatus(false);
+                response.setStatusText("Error");
+                response.setMessage("No se encontró el reporte.");
+                return new ResponseEntity<ResponseGeneric>(response, HttpStatus.NOT_FOUND);
+            }
+            List<Map<String, Object>> accountDocs = mapDocumentDtos(payload.getAccountSupportDocs());
+            List<Map<String, Object>> executionDocs = mapDocumentDtos(payload.getExecutionSupportDocs());
+
+            replaceContractorDocumentsByType(reportId, "account_support", accountDocs);
+            replaceContractorDocumentsByType(reportId, "execution_support", executionDocs);
+
+            return getContractorSignature(reportId);
+        } catch (Exception e) {
+            response.setStatus(false);
+            response.setStatusText("Error");
+            response.setMessage(e.getMessage());
+            return new ResponseEntity<ResponseGeneric>(response, HttpStatus.BAD_REQUEST);
+        }
+    }
+
     private List<Map<String, Object>> mapDocumentDtos(List<PaymentTrackingContractorSignatureRequestDto.DocumentDto> docs) {
         if (docs == null) {
             return null;
@@ -161,6 +188,7 @@ public class PaymentTrackingDocumentsBusinnes {
         result.put("accountSupportDocs", accountSupportDocs);
         result.put("executionSupportDocs", executionSupportDocs);
         result.put("signedReportDocs", signedReportDocs);
+        result.put("supportDocsPersisted", Boolean.valueOf(!accountSupportDocs.isEmpty() && !executionSupportDocs.isEmpty()));
 
         return new ResponseEntity<Map<String, Object>>(result, HttpStatus.OK);
     }

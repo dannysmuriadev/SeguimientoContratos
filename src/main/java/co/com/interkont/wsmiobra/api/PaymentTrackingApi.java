@@ -21,10 +21,12 @@ import org.springframework.web.multipart.MultipartFile;
 import co.com.interkont.wsmiobra.businnes.PaymentTrackingReportBusinnes;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingAheExecutionRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingContractorSignatureRequestDto;
+import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingContractorSupportDocsRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingPilaRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingReportExecutionCodesRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingRetentionRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupplementaryRequestDto;
+import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupervisorCertificationFormDataRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupervisorCertificationRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupportValidationRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingTrackingRequestDto;
@@ -180,6 +182,12 @@ public class PaymentTrackingApi {
         return businnes.saveOrUpdateContractorSignature(reportId, payload);
     }
 
+    @PutMapping(value = "/reports/{reportId}/contractor-signature/support-documents")
+    public ResponseEntity<?> saveContractorSupportDocuments(@PathVariable("reportId") Integer reportId,
+            @Valid @RequestBody(required = true) PaymentTrackingContractorSupportDocsRequestDto payload) {
+        return businnes.saveOrUpdateContractorSupportDocuments(reportId, payload);
+    }
+
     @GetMapping(value = "/reports/{reportId}/support-validation")
     public ResponseEntity<?> getSupportValidation(@PathVariable("reportId") Integer reportId) {
         return businnes.getSupportValidation(reportId);
@@ -212,6 +220,12 @@ public class PaymentTrackingApi {
     public ResponseEntity<?> updateSupervisorCertification(@PathVariable("reportId") Integer reportId,
             @Valid @RequestBody(required = true) PaymentTrackingSupervisorCertificationRequestDto payload) {
         return businnes.saveOrUpdateSupervisorCertification(reportId, payload);
+    }
+
+    @PutMapping(value = "/reports/{reportId}/supervisor-certification/form-data")
+    public ResponseEntity<?> saveSupervisorCertificationFormData(@PathVariable("reportId") Integer reportId,
+            @Valid @RequestBody(required = true) PaymentTrackingSupervisorCertificationFormDataRequestDto payload) {
+        return businnes.saveOrUpdateSupervisorCertificationFormData(reportId, payload);
     }
     
     @GetMapping(value = "/contracts/{contratoId}/obligations")

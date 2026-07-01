@@ -25,9 +25,11 @@ import co.com.interkont.wsmiobra.config.SecurityUserContext;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingAheExecutionRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingReportExecutionCodesRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingContractorSignatureRequestDto;
+import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingContractorSupportDocsRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingPilaRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingRetentionRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupplementaryRequestDto;
+import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupervisorCertificationFormDataRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupervisorCertificationRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingSupportValidationRequestDto;
 import co.com.interkont.wsmiobra.dto.paymenttracking.PaymentTrackingTrackingRequestDto;
@@ -400,6 +402,12 @@ public class PaymentTrackingReportBusinnes {
         return documentsBusinnes.saveOrUpdateContractorSignature(reportId, payload);
     }
 
+    @Transactional
+    public ResponseEntity<?> saveOrUpdateContractorSupportDocuments(Integer reportId,
+            PaymentTrackingContractorSupportDocsRequestDto payload) {
+        return documentsBusinnes.saveOrUpdateContractorSupportDocuments(reportId, payload);
+    }
+
     public ResponseEntity<?> getContractorSignature(Integer reportId) {
         return documentsBusinnes.getContractorSignature(reportId);
     }
@@ -416,6 +424,12 @@ public class PaymentTrackingReportBusinnes {
     @Transactional
     public ResponseEntity<?> saveOrUpdateSupervisorCertification(Integer reportId, PaymentTrackingSupervisorCertificationRequestDto payload) {
         return supervisorCertificationBusinnes.saveOrUpdateSupervisorCertification(reportId, payload);
+    }
+
+    @Transactional
+    public ResponseEntity<?> saveOrUpdateSupervisorCertificationFormData(Integer reportId,
+            PaymentTrackingSupervisorCertificationFormDataRequestDto payload) {
+        return supervisorCertificationBusinnes.saveOrUpdateSupervisorCertificationFormData(reportId, payload);
     }
 
     public ResponseEntity<?> getSupervisorCertification(Integer reportId) {

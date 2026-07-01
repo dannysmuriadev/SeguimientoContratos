@@ -12,7 +12,7 @@ public final class ReporteContratistaSeguimientoHeaderMapper {
     }
 
     public static String numeroRatificacion(ReporteContratistaSeguimientoHeaderRow row) {
-        return row != null ? ReportingFormatUtils.txt(row.getNumeroRatificacion()) : ReportingFormatUtils.txt(null);
+        return ReportingFormatUtils.noAplica(row != null ? row.getNumeroRatificacion() : null);
     }
 
     public static String valorIva(ReporteContratistaSeguimientoHeaderRow row) {

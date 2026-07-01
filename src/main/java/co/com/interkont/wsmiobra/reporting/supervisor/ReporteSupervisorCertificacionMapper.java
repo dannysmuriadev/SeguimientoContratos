@@ -35,7 +35,7 @@ public final class ReporteSupervisorCertificacionMapper {
                 ReportingFormatUtils.formatFecha(dg != null ? dg.getFechaActual() : null),
                 unidadEjecutora,
                 ReportingFormatUtils.txt(dg != null ? dg.getNumeroContrato() : null),
-                ReportingFormatUtils.txt(seg != null ? seg.getNumeroRatificacion() : null),
+                ReportingFormatUtils.noAplica(seg != null ? seg.getNumeroRatificacion() : null),
                 ReportingFormatUtils.tipoContratistaEtiqueta(
                         dg != null ? dg.getIdTipoContratista() : null),
                 ReportingFormatUtils.txt(dg != null ? dg.getTipoContrato() : null),
