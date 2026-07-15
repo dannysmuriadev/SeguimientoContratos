@@ -1,0 +1,52 @@
+# ============================================================================
+# Variables para GitHub Environments — SeguimientoBack
+# Environments: TEST-13.59.X.X  |  PROD_UNGRD
+# Mismos nombres en ambos; valores distintos por environment.
+# Registrar en GitHub: Settings > Environments > [env] > Environment variables / secrets
+#
+# Compatibles con el mismo naming de siente3web (cobraws).
+# ============================================================================
+
+# --- Compartidas con siente3web (mismos nombres) ---
+
+# Variables
+DB_HOSTPORT=                                    # host:puerto  ej. localhost:5433
+DB_NAME=
+DB_USER=
+SERVER_PORT=                                    # puerto HTTP Spring (ej. 8785), NO el de PostgreSQL
+REMOTE_DIR=                                     # ej. /srv/tomcat/microservices/seguimientos
+JAVA_BIN=                                       # ej. /usr/lib/jvm/jdk-11/bin/java
+
+# Secrets
+DB_PASSWORD=
+SIENTE_APIKEY=                                  # mapea a seguridad.autenticacion.secreto
+SSH_USER=
+SSH_HOST=
+SSH_PRIVATE_KEY=
+SUDO_PASSWORD=
+
+# Opcionales en siente3web (no usadas por SeguimientoBack; puedes omitirlas aqui)
+# APP_CONSULTAR_CLIENTE_CONTRATISTA=
+# APP_CREAR_ACTUALIZAR_CLIENTE_CONTRATISTA=
+
+# --- Especificas de SeguimientoBack (Variables) ---
+
+APP_ENDPOINT_URL_ALARMAS=                       # ej. http://host:8887/api/
+PAYMENT_TRACKING_DOCUMENTS_UPLOAD_URL=          # ej. http://host:9473/uploadfile
+PAYMENT_TRACKING_DOCUMENTS_DOWNLOAD_BASE_URL=   # ej. http://host:9473
+PAYMENT_TRACKING_BIRT_BASE_URL=                 # ej. http://13.59.62.87/birt/run
+PAYMENT_TRACKING_MOCK_SIGNATURE_PORTAL_BASE=    # ej. https://firma.ejemplo/login
+
+# ============================================================================
+# Compilacion Maven
+#   Local:     mvn -DskipTests package
+#   Test:      mvn -Ptest -DskipTests package
+#   Prod:      mvn -Pprod -DskipTests package
+#
+# Swagger (cuando el servicio este arriba):
+#   http://{host}:{SERVER_PORT}/seguimientos-contratos-v2/swagger-ui.html
+#
+# GitHub Actions (.github/workflows/deploy.yml)
+#   push a main/master/SeguimientoUNGRD -> -Ptest + environment TEST-13.59.X.X
+#   workflow_dispatch target=prod       -> -Pprod + environment PROD_UNGRD
+# ============================================================================

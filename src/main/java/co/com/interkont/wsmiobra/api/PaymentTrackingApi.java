@@ -90,7 +90,7 @@ public class PaymentTrackingApi {
             @Valid @RequestBody(required = true) PaymentTrackingTrackingRequestDto payload) {
         return businnes.saveOrUpdateTracking(reportId, payload);
     }
-    
+
     @PutMapping(value = "/reports/{reportId}/tracking")
     public ResponseEntity<?> updateTracking(@PathVariable("reportId") Integer reportId,
             @Valid @RequestBody(required = true) PaymentTrackingTrackingRequestDto payload) {
