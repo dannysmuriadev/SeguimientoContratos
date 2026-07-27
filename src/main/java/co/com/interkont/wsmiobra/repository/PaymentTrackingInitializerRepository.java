@@ -17,7 +17,8 @@ public interface PaymentTrackingInitializerRepository extends JpaRepository<Paym
             + "v.inttipocontrato, "
             + "v.strdesctipocontrato, "
             + "v.int_tipo_persona_juridica AS intTipoPersonaJuridica , "
-            + "v.intcodigo,v.intidsupervisor, v.datefechaini, v.datefechafin, v.numvlrcontrato "
+            + "v.intcodigo,v.intidsupervisor, v.datefechaini, v.datefechafin, v.numvlrcontrato, "
+            + "v.id_tipo_fuente_contrato AS dateidtipofuentecontrato, v.id_linea_contrato AS dateidlineacontrato "
             + "FROM seguimientos.v_payment_tracking_initializer_context v "
             + "WHERE CAST(v.intidcontrato AS varchar) = ?1 "
             + "LIMIT 1", nativeQuery = true)

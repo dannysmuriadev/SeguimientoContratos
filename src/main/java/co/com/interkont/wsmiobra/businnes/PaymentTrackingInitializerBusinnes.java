@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+import co.com.interkont.wsmiobra.config.Constantes;
 import co.com.interkont.wsmiobra.config.JwtRequestClaimsReader;
 import co.com.interkont.wsmiobra.config.PaymentTrackingInitializerContractTypeConfig;
 import co.com.interkont.wsmiobra.models.ContractModification;
@@ -74,7 +75,14 @@ public class PaymentTrackingInitializerBusinnes {
             
             Map<String, Object> response = new LinkedHashMap<String, Object>();
             response.put("contratoId", contratoId);
-            response.put("contractType", resolveContractType(contractTypeId, row.getStrdesctipocontrato()));
+
+            //PARCHE: si no hay tipofuente y linea, se trata como Orden de Proveeduría, deben ser 2 y 2 para cumplir con la regla del cliente
+            // orden de proveeduria y asistencia humanitaria
+            String contractTypeFallback = isOrdenProveeduriaByFuenteAndLinea(row)
+                    ? Constantes.PAYMENT_TRACKING_CONTRACT_TYPE_ORDEN_PROVEEDURIA
+                    : row.getStrdesctipocontrato();
+
+            response.put("contractType", resolveContractType(contractTypeId, contractTypeFallback));
             response.put("personType", resolvePersonType(personTypeRaw));
             response.put("supervisorId", supervisorIdRaw);
             response.put("contractValue", montoContrato);
@@ -155,6 +163,15 @@ public class PaymentTrackingInitializerBusinnes {
         Map<String, Object> smmlv = new LinkedHashMap<String, Object>();
         smmlv.put("records", records);
         return smmlv;
+    }
+
+    private boolean isOrdenProveeduriaByFuenteAndLinea(PaymentTrackingInitializerContextView row) {
+        if (row == null) {
+            return false;
+        }
+        Integer marker = Constantes.PAYMENT_TRACKING_ORDEN_PROVEEDURIA_FUENTE_LINEA_ID;
+        return marker.equals(row.getDateidtipofuentecontrato())
+                && marker.equals(row.getDateidlineacontrato());
     }
 
     private String resolveContractType(Integer contractTypeId, String contractTypeDescription) {

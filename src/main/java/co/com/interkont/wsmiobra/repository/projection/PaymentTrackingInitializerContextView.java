@@ -21,6 +21,9 @@ public interface PaymentTrackingInitializerContextView {
     Date getDatefechafin();
     
     Double getNumvlrcontrato();
-    
+
+    Integer getDateidtipofuentecontrato();
+
+    Integer getDateidlineacontrato();
 
 }

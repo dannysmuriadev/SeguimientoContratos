@@ -107,4 +107,7 @@ public class Constantes {
 	public static final String PAYMENT_TRACKING_UNIT_SPGR = "SPGR";
 	public static final String PAYMENT_TRACKING_UNIT_FNGRD = "FNGRD";
 	public static final String PAYMENT_TRACKING_UNIT_FONBUENAVENTURA = "FONBUENAVENTURA";
+	public static final String PAYMENT_TRACKING_CONTRACT_TYPE_ORDEN_PROVEEDURIA = "ORDEN_PROVEEDURIA";
+	/** Valor de id_tipo_fuente_contrato e id_linea_contrato que identifica Orden de Proveeduría. */
+	public static final Integer PAYMENT_TRACKING_ORDEN_PROVEEDURIA_FUENTE_LINEA_ID = 2;
 }
