@@ -166,9 +166,6 @@ public class PaymentTrackingInitializerBusinnes {
     }
 
     private boolean isOrdenProveeduriaByFuenteAndLinea(PaymentTrackingInitializerContextView row) {
-        if (row == null) {
-            return false;
-        }
         Integer marker = Constantes.PAYMENT_TRACKING_ORDEN_PROVEEDURIA_FUENTE_LINEA_ID;
         return marker.equals(row.getDateidtipofuentecontrato())
                 && marker.equals(row.getDateidlineacontrato());
